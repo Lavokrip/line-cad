@@ -19,10 +19,17 @@
   const session = safeStorage('sessionStorage');
 
   /* ---------- 1. Шапка ---------- */
+  // На главной шапка остаётся прозрачной, пока виден первый экран (hero); дальше — белый полупрозрачный фон
   const header = $('#header');
-  const onScroll = () => header && header.classList.toggle('is-scrolled', window.scrollY > 10);
+  const hero = $('.hero');
+  const onScroll = () => {
+    if (!header) return;
+    const limit = hero ? hero.offsetHeight - header.offsetHeight : 10;
+    header.classList.toggle('is-scrolled', window.scrollY > Math.max(limit, 10));
+  };
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
 
   /* ---------- 2. Боковое меню ---------- */
   const menu = $('#menu');
@@ -49,12 +56,13 @@
   }
 
   /* ---------- 3. Переходы по якорям на текущей странице ---------- */
-  // company.html#services из меню, когда мы уже на company.html — закрываем меню и плавно скроллим к разделу.
-  // С других страниц браузер сам откроет company.html и перейдёт к нужному разделу.
+  // index.html#services из меню, когда мы уже на главной — закрываем меню и плавно скроллим к разделу.
+  // С других страниц браузер сам откроет index.html и перейдёт к нужному разделу.
+  const normPath = (p) => p.replace(/index\.html$/, '');
   $$('a[href*="#"]').forEach((link) => {
     link.addEventListener('click', (e) => {
       const url = new URL(link.getAttribute('href'), window.location.href);
-      if (!url.hash || url.pathname !== window.location.pathname) return;
+      if (!url.hash || normPath(url.pathname) !== normPath(window.location.pathname)) return;
       const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
       if (!target) return;
       e.preventDefault();
