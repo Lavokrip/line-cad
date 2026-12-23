@@ -76,8 +76,8 @@
   const PLACEHOLDER = '<p>Текст документа будет добавлен позже.</p>';
   const DOCS = {
     privacy: { title: 'Политика конфиденциальности', body: PLACEHOLDER },
-    personal: { title: 'Обработка персональных данных', body: PLACEHOLDER },
-    cookie: { title: 'Политика использования Cookie', body: PLACEHOLDER }
+    cookie: { title: 'Политика использования Cookie', body: PLACEHOLDER },
+    social: { title: 'Соцсети', body: '<p>Это место пока пустует, но мы уже готовим запуск!</p>' }
   };
 
   const dlg = document.createElement('dialog');
@@ -95,6 +95,7 @@
   function openDoc(key) {
     const doc = DOCS[key];
     if (!doc) return;
+    if (isMenuOpen()) setMenu(false);
     $('.doc__title', dlg).textContent = doc.title;
     $('.doc__body', dlg).innerHTML = doc.body;
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
